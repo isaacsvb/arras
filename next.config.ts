@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // Uma versão em uso e outra em conferência podem conviver na mesma pasta, cada uma com a sua compilação.
   distDir: process.env.ARRASTA_DIST ?? ".next",
   devIndicators: false,
-  serverExternalPackages: ["@openai/codex"],
+  serverExternalPackages: ["@google/genai"],
   images: { unoptimized: true },
 };
 

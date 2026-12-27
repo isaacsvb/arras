@@ -21,21 +21,7 @@ export function ModelPicker({ compact, className }: { compact?: boolean; classNa
   const auth = useApp((s) => s.auth);
   const settings = useApp((s) => s.settings);
   const setSettings = useApp((s) => s.setSettings);
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
   const openSettings = useApp((s) => s.openSettings);
-
-  if (!auth?.connected) {
-    return (
-      <button
-        type="button"
-        onClick={() => setLoginOpen(true)}
-        className={cn("mb-1 flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] px-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:bg-white/[0.07] hover:text-ink", className)}
-      >
-        <Icon icon={ChatGptIcon} className="size-[18px]" />
-        {!compact && "Entrar"}
-      </button>
-    );
-  }
 
   const save = async (patch: { model?: string | null; effort?: Effort }) => {
     try {
@@ -44,7 +30,8 @@ export function ModelPicker({ compact, className }: { compact?: boolean; classNa
       toast.error((error as Error).message);
     }
   };
-  const model = auth.models.find((m) => m.slug === settings?.model)?.name ?? "Padrão";
+  const models = auth?.models ?? [];
+  const model = models.find((m) => m.slug === settings?.model)?.name ?? "Padrão";
   const effort = EFFORTS.find((e) => e.value === (settings?.effort ?? "low"))?.label ?? "Rápido";
 
   return (
@@ -70,7 +57,7 @@ export function ModelPicker({ compact, className }: { compact?: boolean; classNa
           <div>
             <p className="mb-1.5 px-1 text-[12px] font-medium text-ink-3">Modelo</p>
             <div className="flex max-h-[220px] flex-col gap-0.5 overflow-y-auto">
-              {[{ slug: "", name: "Padrão do ChatGPT" }, ...auth.models].map((m) => {
+              {[{ slug: "", name: "Padrão (definido no .env)" }, ...models].map((m) => {
                 const active = (settings?.model ?? "") === m.slug;
                 return (
                   <button

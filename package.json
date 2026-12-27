@@ -2,7 +2,7 @@
   "name": "arrasta",
   "version": "0.1.2",
   "private": true,
-  "description": "Arrasta AI: carrosséis na sua voz com sua conta do ChatGPT, sem chave de API. Roda no seu computador.",
+  "description": "Arrasta AI: carrosséis na sua voz com IA do Google (Gemini CLI local ou API @google/genai), sem login nem chave obrigatória. Roda no seu computador.",
   "license": "MIT",
   "scripts": {
     "setup": "node scripts/setup.mjs",
@@ -21,8 +21,8 @@
     "@dnd-kit/utilities": "3.2.2",
     "@hugeicons/core-free-icons": "4.3.5",
     "@hugeicons/react": "1.1.10",
+    "@google/genai": "1.30.0",
     "@mozilla/readability": "0.6.0",
-    "@openai/codex": "0.164.0",
     "ascii.rest": "0.2.1",
     "border-beam": "1.4.1",
     "canvas-confetti": "1.9.4",

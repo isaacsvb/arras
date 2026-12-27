@@ -525,29 +525,22 @@ function useShortcuts() {
   }, []);
 }
 
-/** Vindo da home com um link ou ideia, já começa a trabalhar (ou espera o login). */
+/** Vindo da home com um link ou ideia, já começa a trabalhar. Sem login: começa direto. */
 function useAutoStart(auto: string | null, level: string | null, clear: () => void) {
   const project = useEditor((s) => s.project);
-  const connected = useApp((s) => s.auth?.connected);
-  const authLoaded = useApp((s) => s.auth !== null);
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
   const { generate } = useAgentActions();
   const started = useRef(false);
 
   useEffect(() => {
-    if (started.current || !project || !authLoaded) return;
+    if (started.current || !project) return;
     if (auto !== "remix" && auto !== "create") return;
     if (project.slides.length) {
       started.current = true;
       clear();
       return;
     }
-    if (!connected) {
-      setLoginOpen(true);
-      return;
-    }
     started.current = true;
     clear();
     void generate(auto, auto === "remix" && REMIX_LEVELS.some((item) => item.id === level) ? { level: level as RemixLevel } : {});
-  }, [auto, level, project, connected, authLoaded, generate, clear, setLoginOpen]);
+  }, [auto, level, project, generate, clear]);
 }

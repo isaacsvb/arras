@@ -53,17 +53,12 @@ function remixAsk(project: Project): string {
 
 /** Ações que chamam o ChatGPT a partir do editor. Cada pedido e resposta entra na conversa do projeto. */
 export function useAgentActions() {
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
-
-  const ensureLogin = useCallback(() => {
-    const auth = useApp.getState().auth;
-    if (auth?.connected) return true;
-    setLoginOpen(true);
-    return false;
-  }, [setLoginOpen]);
+  // Sem login: o provedor de IA (Gemini CLI local ou API do Google) está sempre disponível.
+  // Erros de configuração chegam como mensagem na conversa, sem bloquear o editor.
+  const ensureLogin = useCallback(() => true, []);
 
   const fail = useCallback(
-    (task: ChatEntry["task"], message: string, startedAt: number, needsLogin?: boolean) => {
+    (task: ChatEntry["task"], message: string, startedAt: number, _needsLogin?: boolean) => {
       if (message === "Cancelado.") {
         useEditor.getState().addChat(entry({ role: "assistant", task, text: "Parei, como você pediu.", failed: true }));
         return;
@@ -72,12 +67,8 @@ export function useAgentActions() {
         entry({ role: "assistant", task, text: message, failed: true, seconds: Math.round((Date.now() - startedAt) / 1000) }),
       );
       toast.error(message);
-      if (needsLogin) {
-        void useApp.getState().refreshAuth();
-        setLoginOpen(true);
-      }
     },
-    [setLoginOpen],
+    [],
   );
 
   /**

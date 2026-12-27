@@ -97,7 +97,7 @@ export function InstagramMapper({
       <div id={`${id}-status`} role={error ? "alert" : "status"} aria-live="polite" className={`mt-2 text-[12px] leading-relaxed ${error ? "text-red-300" : "text-ink-3"}`}>
         {busy ? <span className="flex items-center gap-2"><ThinkingOrb state="composing" size={20} theme="dark" aria-hidden />{auth?.connected ? "Lendo perfil e analisando a escrita…" : "Lendo perfil público…"}</span> : error || (visibleResult?.analysis.status === "ready" ? <MappingEvidence {...visibleResult.analysis} /> : visibleResult ? visibleResult.analysis.message || visibleResult.notice : evidence?.analyzedAt ? <MappingEvidence {...evidence} /> : null)}
       </div>
-      {!busy && visibleResult?.analysis.status === "needs_login" && <Button size="sm" className="mt-2" onClick={() => { if (pending.current) pending.current.loginStarted = true; setLoginOpen(true); }}>Entrar com ChatGPT e continuar</Button>}
+      {!busy && visibleResult?.analysis.status === "needs_login" && <Button size="sm" className="mt-2" onClick={() => { if (pending.current) pending.current.loginStarted = true; setLoginOpen(true); }}>Ver o provedor de IA e continuar</Button>}
       {!busy && visibleResult?.analysis.status === "ready" && visibleResult.analysis.sourceUrls.length > 0 && <details className="mt-2 text-[12px] text-ink-3"><summary className="cursor-pointer">Conteúdos analisados</summary><ul className="mt-2 space-y-1">{visibleResult.analysis.sourceUrls.map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-2">Abrir publicação {index + 1}</a></li>)}</ul></details>}
     </div>
   );

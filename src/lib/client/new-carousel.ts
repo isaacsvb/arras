@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { RemixLevel } from "../types";
 import { api } from "./api";
-import { useApp } from "./app-store";
 import { useLaunch, type Launching } from "./launch-store";
 
 export function useNewCarousel() {
@@ -18,9 +17,6 @@ export function useNewCarousel() {
   const [formatPicked, setFormatPicked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const connected = useApp((s) => s.auth?.connected ?? false);
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
-  const pending = useRef(false);
   const submitting = useRef(false);
 
   useEffect(() => {
@@ -56,11 +52,6 @@ export function useNewCarousel() {
 
   const submit = async () => {
     if (!ready || busy || submitting.current) return;
-    if (!connected) {
-      pending.current = true;
-      setLoginOpen(true);
-      return;
-    }
     submitting.current = true;
     setBusy(true);
     setError(null);
@@ -89,14 +80,6 @@ export function useNewCarousel() {
       setBusy(false);
     }
   };
-
-  useEffect(() => {
-    if (connected && pending.current) {
-      pending.current = false;
-      void submit();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected]);
 
   return {
     mode, setMode,

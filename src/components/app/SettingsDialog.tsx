@@ -6,7 +6,6 @@ import {
   ChatGptIcon,
   Delete02Icon,
   Layers01Icon,
-  Logout01Icon,
   NoteEditIcon,
   PlusSignIcon,
   QuillWrite01Icon,
@@ -24,7 +23,6 @@ import { useApp, type SettingsTab } from "@/lib/client/app-store";
 import { emptyStyleReference, instagramHandle, mergeInstagramProfile, mergeInstagramReference } from "@/lib/client/instagram-mapping";
 import { DEFAULT_INSTRUCTIONS, defaultProfile, defaultWriting, uid } from "@/lib/defaults";
 import type { Effort, Profile, WritingSettings } from "@/lib/types";
-import { planLabel } from "./ChatGPTAccount";
 import { InstagramMapper, MappingEvidence } from "./InstagramMapper";
 import { Button } from "../ui/button";
 import { cn } from "../ui/cn";
@@ -37,7 +35,7 @@ const TABS: { value: SettingsTab; label: string; icon: IconData; title: string; 
   { value: "voz", label: "Minha voz", icon: QuillWrite01Icon, title: "Minha voz", description: "Aprenda com seus textos e depois combine referências de outros perfis." },
   { value: "escrita", label: "Regras do texto", icon: NoteEditIcon, title: "Regras do texto", description: "Idioma, tamanho e preferências para os textos dos carrosséis." },
   { value: "formatos", label: "Formatos", icon: Layers01Icon, title: "Formatos de carrossel", description: "Escolha uma estrutura na aba Texto ou ao colar links de vídeos e artigos. Posts do Instagram e prints seguem o original." },
-  { value: "chatgpt", label: "ChatGPT", icon: ChatGptIcon, title: "Sua conta do ChatGPT", description: "Modelo e ritmo usados em todas as tarefas." },
+  { value: "chatgpt", label: "IA", icon: ChatGptIcon, title: "Provedor de IA", description: "Modelo e ritmo usados em todas as tarefas. Configurado por .env (Gemini CLI local ou API do Google)." },
 ];
 
 const compact = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
@@ -256,8 +254,6 @@ function ProfileTab({ draft, patch }: ProfileProps) {
 }
 
 function VoiceTab({ draft, patch, update }: ProfileProps) {
-  const auth = useApp((s) => s.auth);
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
   const [learning, setLearning] = useState(false);
   const [referenceHandle, setReferenceHandle] = useState("");
   const references = draft.styleReferences ?? [];
@@ -266,10 +262,6 @@ function VoiceTab({ draft, patch, update }: ProfileProps) {
 
   const learnVoice = async () => {
     if (!draft.samples.trim() || learning) return;
-    if (!auth?.connected) {
-      setLoginOpen(true);
-      return;
-    }
     const baseline = draft;
     setLearning(true);
     try {
@@ -280,7 +272,6 @@ function VoiceTab({ draft, patch, update }: ProfileProps) {
         toast.success("Guia atualizado com seus textos.");
       } else if (last?.type === "error") {
         toast.error(last.message);
-        if (last.needsLogin) setLoginOpen(true);
       }
     } catch (error) {
       toast.error((error as Error).message);
@@ -609,8 +600,6 @@ function AccountTab() {
   const auth = useApp((s) => s.auth);
   const settings = useApp((s) => s.settings);
   const setSettings = useApp((s) => s.setSettings);
-  const refreshAuth = useApp((s) => s.refreshAuth);
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
 
   const save = async (patch: { model?: string | null; effort?: Effort }) => {
     try {
@@ -620,42 +609,25 @@ function AccountTab() {
     }
   };
 
-  if (!auth?.connected) {
-    return (
-      <div className="glass-flat flex flex-col items-start gap-3 rounded-[14px] p-3.5">
-        <p className="text-[14px] leading-relaxed text-ink-2">Entre com sua conta do ChatGPT para o Arrasta ler e escrever. Usa o seu plano do ChatGPT.</p>
-        <Button variant="lit" onClick={() => setLoginOpen(true)}>
-          Entrar com ChatGPT
-        </Button>
-      </div>
-    );
-  }
-
-  const plan = planLabel(auth.plan);
+  const ready = Boolean(auth?.connected);
+  const label = auth?.name || "Assistente de IA";
+  const models = auth?.models ?? [];
   return (
     <div className="flex flex-col gap-6">
       <div className="glass-flat flex flex-col items-start gap-3 rounded-[14px] p-3.5">
-        <div className="flex items-center gap-3">
+        <div className="flex w-full items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.08]">
             <Icon icon={ChatGptIcon} className="size-5" />
           </span>
-          <p className="text-[13px] text-ink-3">
-            {auth.mode === "system" ? "Conta do ChatGPT deste computador" : "Conectado com o ChatGPT"}
-            {plan ? ` · ${plan}` : ""}
-          </p>
+          <div className="min-w-0">
+            <p className="text-[14px] font-medium">{label}</p>
+            <p className="text-[13px] text-ink-3">Sem login: configurado por .env (Gemini CLI local ou API do Google).</p>
+          </div>
+          <span className="ml-auto text-[12px] text-ink-3">{ready ? "pronto" : "ajustar"}</span>
         </div>
-        <p className="w-full break-all text-[14px] font-medium">{auth.email ?? "Conta conectada"}</p>
-        <Button
-          size="sm"
-          variant="glass"
-          onClick={async () => {
-            await api.authAction("logout");
-            await refreshAuth();
-          }}
-        >
-          <Icon icon={Logout01Icon} />
-          Sair
-        </Button>
+        {!ready && auth?.loginError && (
+          <p className="w-full rounded-[12px] border border-line bg-white/[0.03] px-3 py-2 text-[12.5px] text-ink-3">{auth.loginError}</p>
+        )}
       </div>
 
       <section className="glass-flat rounded-[14px] p-3.5">
@@ -678,11 +650,11 @@ function AccountTab() {
         </div>
       </section>
 
-      {auth.models.length > 0 && (
+      {models.length > 0 && (
         <section className="glass-flat rounded-[14px] p-3.5">
           <p className="mb-2.5 text-[13px] font-semibold text-ink-3">Modelo</p>
           <div className="flex flex-col gap-1">
-            {[{ slug: "", name: "Padrão do ChatGPT" }, ...auth.models].map((m) => {
+            {[{ slug: "", name: "Padrão (definido no .env)" }, ...models].map((m) => {
               const active = (settings?.model ?? "") === m.slug;
               return (
                 <button

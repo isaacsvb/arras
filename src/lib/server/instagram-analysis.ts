@@ -81,7 +81,7 @@ export function createInstagramMapper({ cacheDir, fetchProfile, analyze, now = D
     let usage: AnalysisOutput["usage"];
     if (profile.captions.join("").trim().length >= 80 || profile.images.length > 0) {
       if (!options.connected) {
-        analysis = { ...analysis, status: "needs_login", message: "Perfil coletado. Entre com ChatGPT para mapear a escrita." };
+        analysis = { ...analysis, status: "needs_login", message: "Perfil coletado. Configure o provedor de IA (Gemini CLI ou GEMINI_API_KEY) para mapear a escrita." };
       } else {
         attemptedAt = timestamp;
         try {

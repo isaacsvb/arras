@@ -58,8 +58,8 @@ export function Onboarding({ hasProjects, onPaste }: { hasProjects: boolean; onP
   const steps = [
     {
       id: "chatgpt",
-      title: "Conecte o ChatGPT",
-      text: "Entre com a sua conta para o ChatGPT escrever por você.",
+      title: "Confira o provedor de IA",
+      text: "O Arrasta usa o Gemini CLI local ou a API do Google (GEMINI_API_KEY no .env). Sem login.",
       done: auth.connected,
     },
     {
@@ -143,7 +143,7 @@ export function Onboarding({ hasProjects, onPaste }: { hasProjects: boolean; onP
                         <div className="mt-[14px] flex flex-wrap items-center gap-2">
                           {step.id === "chatgpt" && (
                             <Button variant="glass" size="sm" onClick={() => setLoginOpen(true)}>
-                              Entrar com ChatGPT
+                              Ver o provedor de IA
                             </Button>
                           )}
                           {step.id === "voice" && <div className="w-full space-y-2">

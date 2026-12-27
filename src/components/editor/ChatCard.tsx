@@ -14,7 +14,6 @@ import type { ChatEntry, Slide } from "@/lib/types";
 import { ChatGPTAccount } from "../app/ChatGPTAccount";
 import { ModelPicker } from "../app/ModelPicker";
 import { SlideCanvas, SlideFrame } from "../slide/SlideCanvas";
-import { Button } from "../ui/button";
 import { Tip } from "../ui/tooltip";
 import { useElapsed } from "./AgentBar";
 import { useAgent, type Attachment } from "./agent-store";
@@ -30,23 +29,24 @@ const plain = (text: string) => text.replace(/\*\*/g, "").trim();
  */
 export function ChatCard({ onClose }: { onClose: () => void }) {
   const auth = useApp((s) => s.auth);
+  // Sem login: o painel abre direto na conversa. O estado do provedor de IA fica no cabeçalho.
   return (
-    <aside data-tour="agent" aria-label="ChatGPT Work" className="work pane">
+    <aside data-tour="agent" aria-label="Assistente de escrita" className="work pane">
       <header className="work-head">
         <span className="work-head__mark">
           <Icon icon={ChatGptIcon} className="size-4" />
         </span>
-        <h2 className="work-head__name">ChatGPT Work</h2>
-        {auth?.connected && <ChatGPTAccount status />}
+        <h2 className="work-head__name">Assistente</h2>
+        <ChatGPTAccount status />
         <span className="ml-auto" />
-        {auth?.connected && <Talks />}
-        <Tip label="Fechar o ChatGPT Work">
-          <button onClick={onClose} className="work-act" aria-label="Fechar o ChatGPT Work">
+        <Talks />
+        <Tip label="Fechar o assistente">
+          <button onClick={onClose} className="work-act" aria-label="Fechar o assistente">
             <Icon icon={PanelRightCloseIcon} className="size-4" />
           </button>
         </Tip>
       </header>
-      {auth === null ? <div className="arrasta-shimmer m-2 h-24 rounded-[14px] bg-white/[0.03]" aria-hidden /> : auth.connected ? <Conversation /> : <SignIn />}
+      {auth === null ? <div className="arrasta-shimmer m-2 h-24 rounded-[14px] bg-white/[0.03]" aria-hidden /> : <Conversation />}
     </aside>
   );
 }
@@ -114,28 +114,6 @@ function Welcome({ children }: { children: ReactNode }) {
       </div>
       {children}
     </div>
-  );
-}
-
-function SignIn() {
-  const setLoginOpen = useApp((s) => s.setLoginOpen);
-  return (
-    <>
-      <div className="work-thread">
-        <Welcome>
-          <div className="work-welcome">
-            <p>
-              <strong>Entre com o ChatGPT.</strong> Você pede aqui e ele edita o carrossel ao lado, com a sua conta, sem chave nem cobrança de API.
-            </p>
-          </div>
-        </Welcome>
-      </div>
-      <div className="m-2 mt-0 flex shrink-0">
-        <Button variant="lit" size="lg" className="w-full rounded-full" onClick={() => setLoginOpen(true)}>
-          Entrar com ChatGPT
-        </Button>
-      </div>
-    </>
   );
 }
 

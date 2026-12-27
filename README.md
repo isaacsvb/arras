@@ -8,7 +8,7 @@
 
 <h1 align="center">Carrosséis na sua voz.</h1>
 
-<p align="center">Do link ao post, com sua conta do ChatGPT.</p>
+<p align="center">Do link ao post, com a IA do Google (Gemini) rodando no seu computador. Sem login, sem chave obrigatória.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="docs/midia/licenca.svg" alt="Licença MIT" height="25"></a>
@@ -65,7 +65,7 @@ No fim, me diga o endereço do app, o que ficou configurado e onde está o arqui
 
 O agente precisa de terminal com acesso ao computador onde o app vai rodar. Se estiver na nuvem, ele pode orientar a [instalação manual](docs/GUIA.md#instalação-manual). Para começar pelo celular, veja o [acesso ao computador](docs/GUIA.md#começar-pelo-celular).
 
-**Sem chave de API nem cobrança de API separada.** O editor usa o acesso ao Codex da sua conta do ChatGPT; valem os modelos, a disponibilidade e os limites do seu plano.
+**Sem login e sem chave obrigatória.** No modo padrão, o editor usa o Gemini CLI local (keyless). Para gerar imagens, defina uma `GEMINI_API_KEY` no `.env` e o app passa a usar a API do Google (texto + Nano Banana). Veja [Provedor de IA](#provedor-de-ia-dois-modos).
 
 ## Do conteúdo ao carrossel
 
@@ -138,7 +138,7 @@ Exporte todos os cards ou apenas uma seleção. Escolha PNG ou ZIP, nas proporç
 
 ## Instalação manual
 
-Requer **Node.js 20.9+**, internet e uma conta do ChatGPT com acesso ao Codex. Para desenvolver e rodar os testes, use Node.js 24.
+Requer **Node.js 20.9+** e internet. Não exige login nem chave de API. Para desenvolver e rodar os testes, use Node.js 24.
 
 ```bash
 git clone https://github.com/luighifeodrippe/arrasta.git
@@ -147,14 +147,23 @@ npm run setup
 npm start
 ```
 
-Abra [localhost:3737](http://localhost:3737) e escolha **Entrar com ChatGPT**. Mantenha o terminal aberto enquanto usa o app.
+Abra [localhost:3737](http://localhost:3737): o editor abre direto, sem login. Mantenha o terminal aberto enquanto usa o app.
+
+### Provedor de IA (dois modos)
+
+O Arrasta usa a IA do Google. Copie `.env.example` para `.env` e escolha um modo:
+
+- **Modo CLI local (padrão, sem chave):** instale o Gemini CLI com `npm i -g @google/gemini-cli` (compatível também com o CLI do Antigravity via `GEMINI_CLI=...`). O editor gera os **textos**. Não precisa de `.env`.
+- **Modo API Google (texto + imagens):** defina `GEMINI_API_KEY=...` no `.env` (pegue em [aistudio.google.com/apikey](https://aistudio.google.com/apikey)). Com a chave presente, o Arrasta usa o SDK oficial `@google/genai` e libera a **geração de imagens** (Nano Banana) no painel do editor.
+
+Para alternar explicitamente, use `AI_PROVIDER=gemini-cli` ou `AI_PROVIDER=google` no `.env`.
 
 [Instalar sem Git no macOS ou no Windows](docs/GUIA.md#instalação-manual) · [Como atualizar](docs/GUIA.md#preparar-e-abrir-nos-dois-sistemas) · [Resolver problemas](docs/GUIA.md#se-algo-der-errado)
 
 ## Dados e privacidade
 
-- Projetos, configurações, imagens e login ficam em `data/`, no seu computador. Preserve essa pasta nas atualizações e mantenha-a fora de commits e publicações.
-- A geração envia os textos e imagens necessários à OpenAI pelo [Codex CLI oficial](https://github.com/openai/codex). A leitura de links consulta os respectivos serviços.
+- Projetos, configurações e imagens ficam em `data/`, no seu computador. Aponte `ARRASTA_DATA_DIR` para outra pasta (ex.: uma editada pelo Antigravity ao lado) e recarregue a interface para usar os JSON e imagens de lá. Preserve essa pasta nas atualizações e mantenha-a fora de commits e publicações.
+- A geração envia os textos e imagens necessários ao Google: pelo Gemini CLI local (modo padrão) ou pelo SDK oficial `@google/genai` quando houver `GEMINI_API_KEY`. A leitura de links consulta os respectivos serviços.
 - O app foi feito para uso pessoal local, em `127.0.0.1`. Rodar localmente não significa funcionar offline.
 
 [Dados e privacidade em detalhe](docs/GUIA.md#dados-e-privacidade) · [Limites de leitura e das prévias](docs/GUIA.md#limites-das-fontes)

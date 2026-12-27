@@ -54,7 +54,7 @@ export class GoogleGenAiProvider implements AiProvider {
           responseMimeType: "application/json",
           responseSchema: toGeminiSchema(options.schema),
           abortSignal: options.signal,
-          ...thinkingFor(options.effort),
+          ...thinkingFor(options.effort, this.config.thinking),
         },
       });
       const usage = response.usageMetadata;
@@ -124,9 +124,12 @@ function extOf(mimeType: string | undefined): string {
   return "jpg";
 }
 
-function thinkingFor(effort: GenerateOptions["effort"]) {
-  // Orça o raciocínio pelo esforço pedido; valores altos pensam mais.
-  const budget = effort === "high" ? 4096 : effort === "medium" ? 1024 : 0;
+function thinkingFor(effort: GenerateOptions["effort"], enabled: boolean) {
+  // Os modelos Gemini 3.x recusam thinkingBudget (erro 400). Por padrão não enviamos
+  // thinkingConfig: o modelo decide o raciocínio sozinho, o que funciona em 2.5 e 3.x.
+  // Só enviamos um orçamento quando AI_THINKING=on e o esforço for medium/high.
+  if (!enabled || effort === "low" || !effort) return {};
+  const budget = effort === "high" ? 4096 : 1024;
   return { thinkingConfig: { thinkingBudget: budget } };
 }
 

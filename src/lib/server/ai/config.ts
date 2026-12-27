@@ -23,9 +23,13 @@ export interface AiConfig {
   cliPromptFlag: string;
   /** Flag do CLI que escolhe o modelo. Padrão "-m". Vazio desativa. */
   cliModelFlag: string;
+  /** Enviar thinkingConfig à API do Google? Desligado por padrão (os modelos 3.x recusam). */
+  thinking: boolean;
 }
 
-const DEFAULT_TEXT_MODEL = "gemini-2.5-flash";
+// Aliases "latest" acompanham o modelo atual e evitam modelos aposentados (ex.: gemini-2.5-flash
+// foi descontinuado para contas novas). Dá para fixar outro nome por AI_TEXT_MODEL / AI_IMAGE_MODEL.
+const DEFAULT_TEXT_MODEL = "gemini-flash-latest";
 const DEFAULT_IMAGE_MODEL = "gemini-2.5-flash-image";
 
 function env(name: string): string | null {
@@ -60,6 +64,7 @@ export function resolveConfig(): AiConfig {
     cliArgs: (env("AI_CLI_ARGS") ?? "").split(/\s+/).filter(Boolean),
     cliPromptFlag: env("AI_CLI_PROMPT_FLAG") ?? "-p",
     cliModelFlag: env("AI_CLI_MODEL_FLAG") ?? "-m",
+    thinking: /^(on|true|1)$/i.test(env("AI_THINKING") ?? ""),
   };
 }
 
